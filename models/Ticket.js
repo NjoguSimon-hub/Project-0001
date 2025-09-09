@@ -1,16 +1,85 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
 
-const TicketSchema = new mongoose.Schema(
-  {
-    customerId: { type: String, required: true },
-    status: { type: String, enum: ["open", "in-progress", "closed"], default: "open" },
-    assignedAgent: { type: String, default: null },
-    messages: [{ type: mongoose.Schema.Types.ObjectId, ref: "ChatMessage" }],
-    csatScore: { type: Number, min: 1, max: 5, default: null },
-    tags: [{ type: String }],
-    agentNotes: [{ body: String, createdAt: { type: Date, default: Date.now } }],
+const Ticket = sequelize.define('Ticket', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
   },
-  { timestamps: true }
-);
+  customerId: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  title: {
+    type: DataTypes.STRING,
+    defaultValue: 'Support Request',
+    validate: {
+      len: [1, 200]
+    }
+  },
+  description: {
+    type: DataTypes.TEXT,
+    validate: {
+      len: [0, 1000]
+    }
+  },
+  status: {
+    type: DataTypes.ENUM('open', 'in-progress', 'resolved', 'closed'),
+    defaultValue: 'open'
+  },
+  priority: {
+    type: DataTypes.ENUM('low', 'medium', 'high', 'urgent'),
+    defaultValue: 'medium'
+  },
+  category: {
+    type: DataTypes.ENUM('technical', 'billing', 'general', 'complaint', 'feature-request'),
+    defaultValue: 'general'
+  },
+  assignedAgent: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  csatScore: {
+    type: DataTypes.INTEGER,
+    validate: {
+      min: 1,
+      max: 5
+    },
+    allowNull: true
+  },
+  csatFeedback: {
+    type: DataTypes.TEXT,
+    validate: {
+      len: [0, 500]
+    }
+  },
+  tags: {
+    type: DataTypes.JSON,
+    defaultValue: []
+  },
+  agentNotes: {
+    type: DataTypes.JSON,
+    defaultValue: []
+  },
+  lastActivity: {
+    type: DataTypes.DATE,
+    defaultValue: DataTypes.NOW
+  },
+  resolutionTime: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  firstResponseTime: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  }
+});
 
-module.exports = mongoose.model("Ticket", TicketSchema);
+Ticket.prototype.calculateResolutionTime = function() {
+  if (this.status === 'closed' || this.status === 'resolved') {
+    this.resolutionTime = Math.floor((Date.now() - this.createdAt) / (1000 * 60));
+  }
+};
+
+module.exports = Ticket;
