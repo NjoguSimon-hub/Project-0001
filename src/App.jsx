@@ -1,34 +1,41 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import AgentDashboard from './Components/AgentDashboard'
+import AnalyticsDashboard from './Components/AnalyticsDashboard'
+import ChatWindow from './Components/ChatWindow'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeTab, setActiveTab] = useState('chat')
+  
+  const getButtonClass = (tab) => 
+    `px-4 py-2 rounded transition-colors ${
+      activeTab === tab ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300'
+    }`
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <div className="min-h-screen bg-gray-100" style={{
+      backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+    }}>
+      <nav className="bg-white/90 backdrop-blur-sm shadow-sm p-4">
+        <div className="max-w-6xl mx-auto flex space-x-4">
+          <button onClick={() => setActiveTab('chat')} className={getButtonClass('chat')}>
+            💬 Chat
+          </button>
+          <button onClick={() => setActiveTab('agent')} className={getButtonClass('agent')}>
+            🧑💼 Agent Dashboard
+          </button>
+          <button onClick={() => setActiveTab('analytics')} className={getButtonClass('analytics')}>
+            📊 Analytics
+          </button>
+        </div>
+      </nav>
+      
+      <main className="py-8">
+        {activeTab === 'chat' && <ChatWindow />}
+        {activeTab === 'agent' && <AgentDashboard />}
+        {activeTab === 'analytics' && <AnalyticsDashboard />}
+      </main>
+    </div>
   )
 }
 

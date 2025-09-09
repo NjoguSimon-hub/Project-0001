@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import api from "../utils/api";
 
 export default function AgentDashboard() {
   const [ticketId, setTicketId] = useState("");
@@ -8,18 +8,33 @@ export default function AgentDashboard() {
   const [email, setEmail] = useState("");
 
   const addNote = async () => {
-    await axios.post(`http://localhost:5000/api/tickets/${ticketId}/notes`, { body: note });
-    alert("Note added!");
+    try {
+      await api.post(`/tickets/${ticketId}/notes`, { body: note });
+      alert("Note added!");
+      setNote("");
+    } catch (error) {
+      console.error('Failed to add note:', error);
+    }
   };
 
   const addTags = async () => {
-    await axios.post(`http://localhost:5000/api/tickets/${ticketId}/tags`, { tags: tags.split(",") });
-    alert("Tags added!");
+    try {
+      await api.post(`/tickets/${ticketId}/tags`, { tags: tags.split(",") });
+      alert("Tags added!");
+      setTags("");
+    } catch (error) {
+      console.error('Failed to add tags:', error);
+    }
   };
 
   const sendTranscript = async () => {
-    await axios.post(`http://localhost:5000/api/tickets/${ticketId}/transcript`, { email });
-    alert("Transcript sent!");
+    try {
+      await api.post(`/tickets/${ticketId}/transcript`, { email });
+      alert("Transcript sent!");
+      setEmail("");
+    } catch (error) {
+      console.error('Failed to send transcript:', error);
+    }
   };
 
   return (

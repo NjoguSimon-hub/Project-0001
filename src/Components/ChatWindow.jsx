@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import api from "../utils/api";
 
 export default function ChatWindow() {
   const [messages, setMessages] = useState([]);
@@ -10,26 +10,41 @@ export default function ChatWindow() {
   const sendMessage = async () => {
     if (!input.trim()) return;
 
-    const res = await axios.post("http://localhost:5000/api/chat", {
-      customerId: "cust-123",
-      text: input,
-    });
+    try {
+      const res = await api.post("/chat", {
+        customerId: "cust-123",
+        text: input,
+      });
 
-    setTicketId(res.data.ticketId);
-    setMessages([...messages, { sender: "You", text: input }, { sender: "AI", text: res.data.reply }]);
-    setInput("");
+      setTicketId(res.data.ticketId);
+      setMessages(prev => [...prev, 
+        { sender: "You", text: input }, 
+        { sender: "AI", text: res.data.reply }
+      ]);
+      setInput("");
+    } catch (error) {
+      console.error('Failed to send message:', error);
+    }
   };
 
   const submitCsat = async (score) => {
     if (!ticketId) return;
-    await axios.post(`http://localhost:5000/api/analytics/${ticketId}/csat`, { score });
-    setCsat(score);
+    try {
+      await api.post(`/analytics/${ticketId}/csat`, { score });
+      setCsat(score);
+    } catch (error) {
+      console.error('Failed to submit CSAT:', error);
+    }
   };
 
   const reopenTicket = async () => {
     if (!ticketId) return;
-    await axios.post(`http://localhost:5000/api/tickets/${ticketId}/reopen`);
-    alert("Ticket reopened!");
+    try {
+      await api.post(`/tickets/${ticketId}/reopen`);
+      alert("Ticket reopened!");
+    } catch (error) {
+      console.error('Failed to reopen ticket:', error);
+    }
   };
 
   return (

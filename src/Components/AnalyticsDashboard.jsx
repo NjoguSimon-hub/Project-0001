@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../utils/api";
 
 export default function AnalyticsDashboard() {
   const [tickets, setTickets] = useState([]);
 
   useEffect(() => {
     async function fetchTickets() {
-      const res = await axios.get("http://localhost:5000/api/tickets"); 
-      setTickets(res.data);
+      try {
+        const res = await api.get("/tickets"); 
+        setTickets(res.data);
+      } catch (error) {
+        console.error('Failed to fetch tickets:', error);
+      }
     }
     fetchTickets();
   }, []);
